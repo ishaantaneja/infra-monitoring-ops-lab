@@ -1,0 +1,93 @@
+# promtool rule unit tests for prometheus/alerts.yml.
+# Run from the repository root:
+#   promtool test rules prometheus/alerts_test.yml
+# Hostnames and instances below are synthetic (example.com).
+
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'up{instance="lab-host.example.com",job="node"}'
+        values: '1 1 0 0 0 0'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: InstanceDown
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: InstanceDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              instance: lab-host.example.com
+              job: node
+            exp_annotations:
+              summary: "Lab instance lab-host.example.com is down"
+              description: "The scrape target lab-host.example.com (job node) has been unreachable for more than 1 minute."
+
+  - interval: 1m
+    input_series:
+      # Idle counter rises 3 seconds per 60-second step: idle rate is 0.05, CPU is 95 percent.
+      - series: 'node_cpu_seconds_total{instance="lab-host.example.com",job="node",cpu="0",mode="idle"}'
+        values: '0+3x16'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: HighCPU
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: HighCPU
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: lab-host.example.com
+              job: node
+            exp_annotations:
+              summary: "Lab instance lab-host.example.com CPU is high"
+              description: "CPU usage is 95.0 percent on lab-host.example.com (lab sample threshold: 90 percent for 5 minutes)."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_memory_MemAvailable_bytes{instance="lab-host.example.com",job="node"}'
+        values: '5e8x12'
+      - series: 'node_memory_MemTotal_bytes{instance="lab-host.example.com",job="node"}'
+        values: '1e10x12'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: HighMemory
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: HighMemory
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: lab-host.example.com
+              job: node
+            exp_annotations:
+              summary: "Lab instance lab-host.example.com memory is high"
+              description: "Memory usage is 95.0 percent on lab-host.example.com (lab sample threshold: 90 percent for 5 minutes)."
+
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="lab-host.example.com",job="node",fstype="ext4",mountpoint="/"}'
+        values: '1e9x12'
+      - series: 'node_filesystem_size_bytes{instance="lab-host.example.com",job="node",fstype="ext4",mountpoint="/"}'
+        values: '1e10x12'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: DiskSpaceLow
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: DiskSpaceLow
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: lab-host.example.com
+              job: node
+              fstype: ext4
+              mountpoint: /
+            exp_annotations:
+              summary: "Lab instance lab-host.example.com disk space is low"
+              description: "Filesystem / on lab-host.example.com has 10.0 percent free (lab sample threshold: under 15 percent for 5 minutes)."

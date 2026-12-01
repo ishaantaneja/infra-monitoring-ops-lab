@@ -1,0 +1,26 @@
+# Prometheus 3.x configuration. Syntax follows
+# https://prometheus.io/docs/prometheus/latest/configuration/configuration/
+# rule_files paths are relative to this file, so alerts.yml resolves next to
+# it on the host and at /etc/prometheus/alerts.yml in the Compose service.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - alerts.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - localhost:9090
+        labels:
+          env: lab
+
+  - job_name: node
+    static_configs:
+      - targets:
+          - node-exporter:9100
+        labels:
+          env: lab

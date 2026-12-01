@@ -1,0 +1,9 @@
+timestamp,sample_type,host,check,status,severity,rtt_ms,message
+2026-11-28T09:00:00+05:30,synthetic,lab-host.example.com,icmp,down,critical,,ICMP echo from lab-host.example.com failed
+2026-11-28T09:04:00+05:30,synthetic,lab-host.example.com,tcp/22,down,critical,,TCP connect to lab-host.example.com:22 failed
+2026-11-28T09:16:00+05:30,synthetic,lab-host.example.com,icmp,up,info,1.80,ICMP echo from lab-host.example.com succeeded
+2026-11-29T14:10:00+05:30,synthetic,192.0.2.10,tcp/80,down,critical,,TCP connect to 192.0.2.10:80 failed
+2026-11-29T14:25:00+05:30,synthetic,192.0.2.10,tcp/80,up,info,12.40,TCP connect to 192.0.2.10:80 succeeded
+2026-11-30T18:45:00+05:30,synthetic,web.lab.example.com,tcp/443,down,critical,,TCP connect to web.lab.example.com:443 failed
+2026-11-30T19:02:00+05:30,synthetic,web.lab.example.com,tcp/443,up,info,8.10,TCP connect to web.lab.example.com:443 succeeded
+2026-12-01T08:30:00+05:30,synthetic,198.51.100.25,icmp,up,info,2.20,ICMP echo from 198.51.100.25 succeeded

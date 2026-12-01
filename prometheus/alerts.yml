@@ -1,0 +1,47 @@
+# Lab sample alert rules for a single host. Thresholds below are practice
+# values for this repository, not customer SLAs.
+# Syntax follows https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/
+# Metric names are from node_exporter (cpu, meminfo, filesystem collectors).
+
+groups:
+  - name: lab_host_health
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Lab instance {{ $labels.instance }} is down'
+          description: 'The scrape target {{ $labels.instance }} (job {{ $labels.job }}) has been unreachable for more than 1 minute.'
+
+      - alert: HighCPU
+        # Lab sample threshold: 90 percent CPU for 5 minutes.
+        expr: 100 * (1 - avg by (instance, job) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Lab instance {{ $labels.instance }} CPU is high'
+          description: 'CPU usage is {{ printf "%.1f" $value }} percent on {{ $labels.instance }} (lab sample threshold: 90 percent for 5 minutes).'
+
+      - alert: HighMemory
+        # Lab sample threshold: 90 percent memory used for 5 minutes.
+        expr: 100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Lab instance {{ $labels.instance }} memory is high'
+          description: 'Memory usage is {{ printf "%.1f" $value }} percent on {{ $labels.instance }} (lab sample threshold: 90 percent for 5 minutes).'
+
+      - alert: DiskSpaceLow
+        # Lab sample threshold: under 15 percent free for 5 minutes.
+        # Pseudo filesystems are excluded so tmpfs and overlay mounts are ignored.
+        expr: 100 * (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs|devtmpfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs|devtmpfs"}) < 15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Lab instance {{ $labels.instance }} disk space is low'
+          description: 'Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} has {{ printf "%.1f" $value }} percent free (lab sample threshold: under 15 percent for 5 minutes).'
